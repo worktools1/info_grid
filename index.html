@@ -1,0 +1,523 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Study Brief Sheet</title>
+<style>
+  :root{
+    --bg: #0a0d0e;
+    --panel: #121718;
+    --panel-2: #171d1f;
+    --line: #232b2d;
+    --line-soft: #1a2022;
+    --amber: #ffb454;
+    --amber-dim: #8a6a35;
+    --cyan: #5fd0c9;
+    --text: #d7dee0;
+    --text-dim: #7d8b8e;
+    --text-faint: #4d5859;
+    --red: #ff6b6b;
+    --green: #7ec699;
+    --mono: 'SF Mono', 'JetBrains Mono', 'Fira Code', Consolas, 'Courier New', monospace;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:13px;
+    line-height:1.5;
+    padding:28px 20px 60px;
+  }
+  .wrap{max-width:980px;margin:0 auto;}
+
+  .topbar{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    border-bottom:1px solid var(--line);
+    padding-bottom:14px;
+    margin-bottom:22px;
+  }
+  .topbar .brand{display:flex;align-items:baseline;gap:10px;}
+  .topbar .dot{width:8px;height:8px;border-radius:50%;background:var(--amber);box-shadow:0 0 8px var(--amber);}
+  .topbar h1{font-size:15px;letter-spacing:.12em;text-transform:uppercase;margin:0;font-weight:600;color:var(--text);}
+  .topbar .sub{color:var(--text-faint);font-size:11px;letter-spacing:.04em;}
+  .topbar .clock{color:var(--text-dim);font-size:11px;}
+
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
+  @media (max-width:760px){.grid{grid-template-columns:1fr;}}
+
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:16px 18px 18px;
+  }
+  .panel-title{
+    font-size:10.5px;
+    letter-spacing:.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0 0 14px;
+    padding-bottom:8px;
+    border-bottom:1px solid var(--line-soft);
+    display:flex;
+    justify-content:space-between;
+  }
+  .panel-title span.count{color:var(--text-faint);text-transform:none;letter-spacing:0;font-size:10px;}
+
+  .field{margin-bottom:12px;}
+  .field:last-child{margin-bottom:0;}
+  label{
+    display:block;
+    font-size:10.5px;
+    color:var(--text-dim);
+    margin-bottom:5px;
+    letter-spacing:.02em;
+  }
+  label .opt{color:var(--text-faint);}
+  input[type=text], input[type=number], input[type=datetime-local], textarea{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 10px;
+    border-radius:3px;
+    outline:none;
+    transition:border-color .15s;
+  }
+  input:focus, textarea:focus{border-color:var(--amber-dim);}
+  textarea{resize:vertical;min-height:54px;}
+  input::placeholder, textarea::placeholder{color:var(--text-faint);}
+
+  .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+
+  .dt-row{display:flex;align-items:center;gap:6px;}
+  .dt-row input[type=date]{flex:1.5;min-width:0;}
+  .dt-row select{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:12px;
+    padding:8px 6px;
+    border-radius:3px;
+    outline:none;
+  }
+  .dt-row select:focus{border-color:var(--amber-dim);}
+  .dt-row input[type=number]{
+    width:52px;
+    flex:none;
+    text-align:center;
+    padding:8px 4px;
+  }
+  .dt-row .dt-colon{color:var(--text-faint);}
+  .dt-row select#etaClientHour, .dt-row select#etaQAHour, .dt-row select#etaRDGHour{width:56px;flex:none;}
+  .dt-row select[id$=AmPm]{width:60px;flex:none;}
+
+  .loi-box{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    border-radius:3px;
+    padding:12px;
+    margin-top:2px;
+  }
+  .loi-readout{
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    margin-bottom:10px;
+  }
+  .loi-readout .val{font-size:26px;color:var(--cyan);font-weight:600;}
+  .loi-readout .unit{color:var(--text-dim);font-size:11px;}
+  .loi-formula{color:var(--text-faint);font-size:10px;margin-bottom:10px;}
+  .weights{display:grid;grid-template-columns:1fr 1fr;gap:8px;}
+  .weight-field label{font-size:9.5px;margin-bottom:3px;}
+  .weight-field input{padding:5px 8px;font-size:11px;}
+  .loi-warn{color:var(--red);font-size:10.5px;margin-top:8px;display:none;}
+  .loi-warn.show{display:block;}
+  .loi-override{margin-top:10px;display:flex;align-items:center;gap:8px;font-size:10.5px;color:var(--text-dim);}
+  .loi-override input[type=checkbox]{accent-color:var(--amber);}
+  .loi-override input[type=number]{width:80px;display:none;padding:4px 8px;font-size:11px;}
+
+  .special-panel{grid-column:1 / -1;}
+
+  .actionbar{
+    display:flex;
+    gap:10px;
+    margin:22px 0 20px;
+  }
+  button{
+    font-family:var(--mono);
+    font-size:11.5px;
+    letter-spacing:.05em;
+    text-transform:uppercase;
+    padding:11px 22px;
+    border-radius:3px;
+    border:1px solid var(--line);
+    background:var(--panel-2);
+    color:var(--text);
+    cursor:pointer;
+    transition:all .15s;
+  }
+  button:hover{border-color:var(--text-dim);}
+  button.primary{
+    background:var(--amber);
+    color:#1a1200;
+    border-color:var(--amber);
+    font-weight:600;
+  }
+  button.primary:hover{background:#ffc472;}
+  button.primary.copied{background:var(--green);border-color:var(--green);}
+
+  .output-panel{margin-top:4px;}
+  table.out{
+    width:100%;
+    border-collapse:collapse;
+    font-size:12px;
+  }
+  table.out td{
+    padding:9px 12px;
+    border-bottom:1px solid var(--line-soft);
+    vertical-align:top;
+  }
+  table.out tr:last-child td{border-bottom:none;}
+  table.out td.k{
+    color:var(--text-dim);
+    width:280px;
+    white-space:nowrap;
+  }
+  table.out td.v{color:var(--text);font-weight:500;}
+  table.out td.v.empty{color:var(--text-faint);font-style:italic;font-weight:400;}
+  table.out tr.hl td.v{color:var(--cyan);}
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-track{background:var(--bg);}
+  ::-webkit-scrollbar-thumb{background:var(--line);border-radius:4px;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="topbar">
+    <div class="brand">
+      <div class="dot"></div>
+      <h1>Study Brief Sheet</h1>
+      <span class="sub">// project handoff generator</span>
+    </div>
+    <div class="clock" id="clock"></div>
+  </div>
+
+  <div class="grid">
+
+    <!-- PROJECT INFO -->
+    <div class="panel">
+      <p class="panel-title">Project Info</p>
+      <div class="field">
+        <label>Project Name</label>
+        <input type="text" id="projectName" placeholder="e.g. Dollar General Delivery Study">
+      </div>
+      <div class="field">
+        <label>Project Number</label>
+        <input type="text" id="projectNumber" placeholder="e.g. 24-1187">
+      </div>
+      <div class="field">
+        <label>RSM Name</label>
+        <input type="text" id="rsmName" placeholder="e.g. J. Alvarez">
+      </div>
+      <div class="field">
+        <label>Number of Path</label>
+        <input type="number" id="numPath" min="0" placeholder="0">
+      </div>
+    </div>
+
+    <!-- TIMELINE -->
+    <div class="panel">
+      <p class="panel-title">Timeline</p>
+      <div class="field">
+        <label>ETA — Link Delivery to Client <span class="opt">(EST)</span></label>
+        <div class="dt-row">
+          <input type="date" id="etaClientDate">
+          <select id="etaClientHour"></select>
+          <span class="dt-colon">:</span>
+          <input type="number" id="etaClientMin" min="0" max="59" placeholder="MM">
+          <select id="etaClientAmPm"><option>AM</option><option>PM</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>ETA — Link Delivery to 2nd QA <span class="opt">(IST)</span></label>
+        <div class="dt-row">
+          <input type="date" id="etaQADate">
+          <select id="etaQAHour"></select>
+          <span class="dt-colon">:</span>
+          <input type="number" id="etaQAMin" min="0" max="59" placeholder="MM">
+          <select id="etaQAAmPm"><option>AM</option><option>PM</option></select>
+        </div>
+      </div>
+      <div class="field">
+        <label>ETA — RDG Data Delivery <span class="opt">(IST)</span></label>
+        <div class="dt-row">
+          <input type="date" id="etaRDGDate">
+          <select id="etaRDGHour"></select>
+          <span class="dt-colon">:</span>
+          <input type="number" id="etaRDGMin" min="0" max="59" placeholder="MM">
+          <select id="etaRDGAmPm"><option>AM</option><option>PM</option></select>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTION METRICS -->
+    <div class="panel">
+      <p class="panel-title">Question Metrics</p>
+      <div class="row2">
+        <div class="field">
+          <label>Questions incl. shell &amp; demo</label>
+          <input type="number" id="qIncl" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Questions excl. shell &amp; demo</label>
+          <input type="number" id="qExcl" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Simple questions <span class="opt">(single/multi/OE)</span></label>
+          <input type="number" id="qSimple" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Matrix questions <span class="opt">(grid/ranking)</span></label>
+          <input type="number" id="qMatrix" min="0" placeholder="0">
+        </div>
+      </div>
+      <div class="row2">
+        <div class="field">
+          <label>Number of pages</label>
+          <input type="number" id="numPages" min="0" placeholder="0">
+        </div>
+        <div class="field">
+          <label>Hidden questions <span class="opt">(excl. shell/demo)</span></label>
+          <input type="number" id="qHidden" min="0" placeholder="0">
+        </div>
+      </div>
+    </div>
+
+    <!-- LOI -->
+    <div class="panel">
+      <p class="panel-title">LOI <span class="count">excl. shell &amp; demo</span></p>
+      <div class="loi-box">
+        <div class="loi-readout">
+          <span class="val" id="loiVal">0</span>
+          <span class="unit">min</span>
+        </div>
+        <div class="loi-formula">LOI = ((simple + hidden) / 3) + (matrix / 1)</div>
+        <div class="loi-warn" id="loiWarn">⚠ simple + hidden + matrix ≠ questions excl. shell &amp; demo</div>
+        <label class="loi-override">
+          <input type="checkbox" id="loiOverrideChk">
+          Override with manual LOI
+          <input type="number" id="loiOverrideVal" min="0" placeholder="min">
+        </label>
+      </div>
+    </div>
+
+    <!-- SPECIAL SETUPS -->
+    <div class="panel special-panel">
+      <p class="panel-title">Any Special Setups</p>
+      <div class="field">
+        <textarea id="specialSetup" placeholder="e.g. Quota-based routing on Q4, custom piping from screener, client-supplied sample list…"></textarea>
+      </div>
+    </div>
+
+  </div>
+
+  <div class="actionbar">
+    <button class="primary" id="copyBtn">Copy Table</button>
+    <button id="resetBtn">Reset All</button>
+  </div>
+
+  <div class="panel output-panel">
+    <p class="panel-title">Output Preview <span class="count">what gets copied</span></p>
+    <table class="out" id="outTable"></table>
+  </div>
+
+</div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+function populateHourSelects(){
+  ['etaClientHour','etaQAHour','etaRDGHour'].forEach(id=>{
+    const sel = $(id);
+    sel.innerHTML = '<option value="">HH</option>';
+    for(let h=1; h<=12; h++){
+      const opt = document.createElement('option');
+      opt.value = h;
+      opt.textContent = h;
+      sel.appendChild(opt);
+    }
+  });
+}
+populateHourSelects();
+
+function fmtDateTime(prefix, tz){
+  const dateVal = $(prefix+'Date').value;
+  const hourVal = $(prefix+'Hour').value;
+  const minVal = $(prefix+'Min').value;
+  const ampm = $(prefix+'AmPm').value;
+  if(!dateVal || !hourVal || minVal === '') return '';
+
+  const [y,m,d] = dateVal.split('-').map(Number);
+  const dateObj = new Date(y, m-1, d);
+  const dateOpts = { weekday:'short', month:'short', day:'numeric', year:'numeric' };
+  const dateStr = dateObj.toLocaleDateString('en-US', dateOpts);
+  const min = String(Math.min(59, Math.max(0, parseInt(minVal,10)||0))).padStart(2,'0');
+  return `${dateStr}, ${hourVal}:${min} ${ampm} ${tz}`;
+}
+
+function computeLOI(){
+  const simple = parseFloat($('qSimple').value) || 0;
+  const hidden = parseFloat($('qHidden').value) || 0;
+  const matrix = parseFloat($('qMatrix').value) || 0;
+  const loi = ((simple + hidden) / 3) + (matrix / 1);
+  return Math.round(loi * 10) / 10;
+}
+
+function refresh(){
+  const auto = computeLOI();
+  $('loiVal').textContent = auto;
+
+  const excl = parseFloat($('qExcl').value);
+  const simple = parseFloat($('qSimple').value) || 0;
+  const matrix = parseFloat($('qMatrix').value) || 0;
+  const hidden = parseFloat($('qHidden').value) || 0;
+  const warn = $('loiWarn');
+  if(!isNaN(excl) && excl !== 0 && (simple+hidden+matrix) !== excl && (simple>0 || matrix>0 || hidden>0)){
+    warn.classList.add('show');
+  } else {
+    warn.classList.remove('show');
+  }
+
+  const overrideOn = $('loiOverrideChk').checked;
+  $('loiOverrideVal').style.display = overrideOn ? 'inline-block' : 'none';
+
+  renderOutput();
+}
+
+function getFinalLOI(){
+  if($('loiOverrideChk').checked){
+    const v = $('loiOverrideVal').value;
+    return v !== '' ? v : '';
+  }
+  return String(computeLOI());
+}
+
+function renderOutput(){
+  const loi = getFinalLOI();
+  const rows = [
+    ['Project Name', $('projectName').value, false],
+    ['Project Number', $('projectNumber').value, false],
+    ['RSM Name', $('rsmName').value, false],
+    ['LOI (excl. shell & demo)', loi !== '' ? loi + ' min' : '', true],
+    ['ETA for Link Delivery to client (EST)', fmtDateTime('etaClient', 'EST'), false],
+    ['ETA for Link Delivery to 2nd QA (IST)', fmtDateTime('etaQA', 'IST'), false],
+    ['ETA for RDG Data Delivery (IST)', fmtDateTime('etaRDG', 'IST'), false],
+    ['Number of questions incl. shell & demo', $('qIncl').value, false],
+    ['Number of questions excl. shell & demo', $('qExcl').value, false],
+    ['Number of simple questions (single, multi, OE)', $('qSimple').value, false],
+    ['Number of matrix questions (grid, ranking)', $('qMatrix').value, false],
+    ['Number of pages', $('numPages').value, false],
+    ['Number of hidden questions excl. shell & demo', $('qHidden').value, false],
+    ['Number of path', $('numPath').value, false],
+    ['Any special setups', $('specialSetup').value, false],
+  ];
+
+  const tbl = $('outTable');
+  tbl.innerHTML = '';
+  rows.forEach(([k,v,hl])=>{
+    const tr = document.createElement('tr');
+    if(hl) tr.classList.add('hl');
+    const val = (v===undefined||v===null||v==='') ? '—' : v;
+    tr.innerHTML = `<td class="k">${k}</td><td class="v${val==='—'?' empty':''}">${escapeHtml(String(val)).replace(/\n/g,'<br>')}</td>`;
+    tbl.appendChild(tr);
+  });
+}
+
+function escapeHtml(s){
+  return s.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+async function copyTable(){
+  const loi = getFinalLOI();
+  const rows = [
+    ['Project Name', $('projectName').value],
+    ['Project Number', $('projectNumber').value],
+    ['RSM Name', $('rsmName').value],
+    ['LOI (excl. shell & demo)', loi !== '' ? loi + ' min' : ''],
+    ['ETA for Link Delivery to client (EST)', fmtDateTime('etaClient', 'EST')],
+    ['ETA for Link Delivery to 2nd QA (IST)', fmtDateTime('etaQA', 'IST')],
+    ['ETA for RDG Data Delivery (IST)', fmtDateTime('etaRDG', 'IST')],
+    ['Number of questions including shell and demo questions', $('qIncl').value],
+    ['Number of questions excluding shell and demo questions', $('qExcl').value],
+    ['Number of simple questions (i.e., single, multi, OE)', $('qSimple').value],
+    ['Number of matrix questions (i.e., grid, ranking)', $('qMatrix').value],
+    ['Number of pages', $('numPages').value],
+    ['Number of hidden questions excluding shell and demo questions', $('qHidden').value],
+    ['Number of path', $('numPath').value],
+    ['Any special setups', $('specialSetup').value],
+  ];
+
+  let html = '<table border="1" cellspacing="0" cellpadding="6" style="border-collapse:collapse;font-family:Calibri,Arial,sans-serif;font-size:13px;">';
+  rows.forEach(([k,v])=>{
+    html += `<tr><td style="font-weight:600;background:#f2f2f2;">${escapeHtml(k)}</td><td>${escapeHtml(v||'').replace(/\n/g,'<br>')}</td></tr>`;
+  });
+  html += '</table>';
+
+  const text = rows.map(([k,v])=>`${k}\t${v||''}`).join('\n');
+
+  try{
+    const item = new ClipboardItem({
+      'text/html': new Blob([html], {type:'text/html'}),
+      'text/plain': new Blob([text], {type:'text/plain'})
+    });
+    await navigator.clipboard.write([item]);
+  }catch(e){
+    await navigator.clipboard.writeText(text);
+  }
+
+  const btn = $('copyBtn');
+  const orig = btn.textContent;
+  btn.textContent = 'Copied ✓';
+  btn.classList.add('copied');
+  setTimeout(()=>{ btn.textContent = orig; btn.classList.remove('copied'); }, 1600);
+}
+
+function resetAll(){
+  document.querySelectorAll('input[type=text], input[type=number], input[type=date], textarea').forEach(el=>{
+    el.value = '';
+  });
+  document.querySelectorAll('.dt-row select').forEach(el=>{ el.selectedIndex = 0; });
+  $('loiOverrideChk').checked = false;
+  refresh();
+}
+
+document.querySelectorAll('input, textarea, select').forEach(el=>{
+  el.addEventListener('input', refresh);
+  el.addEventListener('change', refresh);
+});
+$('copyBtn').addEventListener('click', copyTable);
+$('resetBtn').addEventListener('click', resetAll);
+
+function tickClock(){
+  const now = new Date();
+  $('clock').textContent = now.toLocaleString('en-US', {weekday:'short', month:'short', day:'numeric', hour:'2-digit', minute:'2-digit'});
+}
+tickClock();
+setInterval(tickClock, 30000);
+
+refresh();
+</script>
+</body>
+</html>
