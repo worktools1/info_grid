@@ -46,6 +46,49 @@
   .topbar .sub{color:var(--text-faint);font-size:11px;letter-spacing:.04em;}
   .topbar .clock{color:var(--text-dim);font-size:11px;}
 
+  .studytype-bar{
+    display:flex;
+    align-items:center;
+    gap:12px;
+    background:var(--panel);
+    border:1px solid var(--line);
+    border-radius:4px;
+    padding:12px 18px;
+    margin-bottom:16px;
+  }
+  .studytype-bar label{
+    font-size:10.5px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin:0;
+  }
+  .studytype-bar select{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 12px;
+    border-radius:3px;
+    outline:none;
+    min-width:160px;
+  }
+  .studytype-bar select:focus{border-color:var(--amber-dim);}
+  .studytype-bar .bar-label-2{margin-left:18px;}
+  .studytype-bar input[type=text]{
+    background:var(--panel-2);
+    border:1px solid var(--line);
+    color:var(--text);
+    font-family:var(--mono);
+    font-size:12.5px;
+    padding:8px 12px;
+    border-radius:3px;
+    outline:none;
+    width:120px;
+  }
+  .studytype-bar input[type=text]:focus{border-color:var(--amber-dim);}
+
   .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;}
   @media (max-width:760px){.grid{grid-template-columns:1fr;}}
 
@@ -212,6 +255,17 @@
     <div class="clock" id="clock"></div>
   </div>
 
+  <div class="studytype-bar">
+    <label for="studyType">Type of Study</label>
+    <select id="studyType">
+      <option value="">— Select —</option>
+      <option value="Adhoc">Adhoc</option>
+      <option value="Tracker">Tracker</option>
+    </select>
+    <label for="pctChanges" class="bar-label-2">Approx. % of Changes</label>
+    <input type="text" id="pctChanges" placeholder="e.g. 10%">
+  </div>
+
   <div class="grid">
 
     <!-- PROJECT INFO -->
@@ -230,8 +284,12 @@
         <input type="text" id="rsmName" placeholder="e.g. J. Alvarez">
       </div>
       <div class="field">
-        <label>Number of Path</label>
+        <label>Number of Samples</label>
         <input type="number" id="numPath" min="0" placeholder="0">
+      </div>
+      <div class="field">
+        <label>Number of Languages</label>
+        <input type="number" id="numLanguages" min="0" placeholder="0">
       </div>
     </div>
 
@@ -409,9 +467,13 @@ function refresh(){
 function getFinalLOI(){
   if($('loiOverrideChk').checked){
     const v = $('loiOverrideVal').value;
-    return v !== '' ? v : '';
+    return v !== '' ? v : '0';
   }
   return String(computeLOI());
+}
+
+function withDefault(val, fallback){
+  return (val === '' || val === null || val === undefined) ? fallback : val;
 }
 
 function renderOutput(){
@@ -419,6 +481,7 @@ function renderOutput(){
   const rows = [
     ['Project Name', $('projectName').value, false],
     ['Project Number', $('projectNumber').value, false],
+    ['Type of Study', $('studyType').value, false],
     ['RSM Name', $('rsmName').value, false],
     ['LOI (excl. shell & demo)', loi !== '' ? loi + ' min' : '', true],
     ['ETA for Link Delivery to client (EST)', fmtDateTime('etaClient', 'EST'), false],
@@ -430,7 +493,9 @@ function renderOutput(){
     ['Number of matrix questions (grid, ranking)', $('qMatrix').value, false],
     ['Number of pages', $('numPages').value, false],
     ['Number of hidden questions excl. shell & demo', $('qHidden').value, false],
-    ['Number of path', $('numPath').value, false],
+    ['Number of Samples', withDefault($('numPath').value, '1'), false],
+    ['Number of Languages', withDefault($('numLanguages').value, '1'), false],
+    ['Approx. % of Changes', $('pctChanges').value, false],
     ['Any special setups', $('specialSetup').value, false],
   ];
 
@@ -454,6 +519,7 @@ async function copyTable(){
   const rows = [
     ['Project Name', $('projectName').value],
     ['Project Number', $('projectNumber').value],
+    ['Type of Study', $('studyType').value],
     ['RSM Name', $('rsmName').value],
     ['LOI (excl. shell & demo)', loi !== '' ? loi + ' min' : ''],
     ['ETA for Link Delivery to client (EST)', fmtDateTime('etaClient', 'EST')],
@@ -465,7 +531,9 @@ async function copyTable(){
     ['Number of matrix questions (i.e., grid, ranking)', $('qMatrix').value],
     ['Number of pages', $('numPages').value],
     ['Number of hidden questions excluding shell and demo questions', $('qHidden').value],
-    ['Number of path', $('numPath').value],
+    ['Number of Samples', withDefault($('numPath').value, '1')],
+    ['Number of Languages', withDefault($('numLanguages').value, '1')],
+    ['Approx. % of Changes', $('pctChanges').value],
     ['Any special setups', $('specialSetup').value],
   ];
 
@@ -498,7 +566,7 @@ function resetAll(){
   document.querySelectorAll('input[type=text], input[type=number], input[type=date], textarea').forEach(el=>{
     el.value = '';
   });
-  document.querySelectorAll('.dt-row select').forEach(el=>{ el.selectedIndex = 0; });
+  document.querySelectorAll('.dt-row select, #studyType').forEach(el=>{ el.selectedIndex = 0; });
   $('loiOverrideChk').checked = false;
   refresh();
 }
